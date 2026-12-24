@@ -106,6 +106,78 @@ const sql = DuckDBClient.sql({quakes: `https://earthquake.usgs.gov/earthquakes/f
 SELECT * FROM quakes ORDER BY updated DESC;
 ```
 
+## Remote databases
+
+<div class="tip">In most cases we recommend a <a href="../data-loaders">data loader</a> instead: it runs your query during build, so that pages load quickly and don’t need a database server or credentials. Use a remote database when you need live data, or when the data is too large to download.</div>
+
+You can query a remote DuckDB database from the browser using [Quack](https://duckdb.org/docs/2.0/quack/overview), DuckDB’s client-server protocol. For example, to serve a database file on your own computer, open it with the [DuckDB CLI](https://duckdb.org/docs/installation/) (version 2.0 or later):
+
+```sh
+duckdb -readonly sales.db
+```
+
+Then start the server:
+
+```sql run=false
+INSTALL quack;
+LOAD quack;
+CALL quack_serve('quack:localhost', token = 'my-secret-token');
+```
+
+Then pass a **quack** source to `DuckDBClient`. As with database files, the associated name (below `sales`) is a _schema_ name rather than a _table_ name.
+
+```js run=false
+const db = await DuckDBClient.of({sales: {quack: "quack:localhost", token: "my-secret-token"}});
+```
+
+```js run=false
+db.sql`SELECT * FROM sales.orders WHERE amount > ${minAmount}`
+```
+
+A quack source supports the following options:
+
+- **quack** - the server’s address, such as `quack:localhost` or `quack:example.com:443`; the port defaults to 9494
+- **token** - the server’s authentication token; defaults to `anonymous`
+- **ssl** - whether to use HTTPS; defaults to true, except for local addresses
+
+If the server’s token is `anonymous`, you can use its address alone, including in the [**sql** front matter option](../sql):
+
+```yaml
+---
+sql:
+  sales: quack:localhost
+---
+```
+
+To avoid putting the token in your code, you can ask for it with [`Inputs.password`](../inputs/text), and use `DuckDBClient.sql` to query the remote database in SQL code blocks:
+
+```js run=false
+const token = view(Inputs.password({label: "Token", submit: true}));
+```
+
+```js run=false
+const sql = token ? DuckDBClient.sql({sales: {quack: "quack:example.com:443", token}}) : invalidation;
+```
+
+<div class="warning">
+
+Anyone who can view a page can read a token in its code or front matter. Quack servers give clients full access by default, including changing data and reading files on the server. Opening the database as read-only protects its data, but clients can still run other statements, such as stopping the server. Only share a token with people you trust, and don’t expose a server with sensitive data to the internet without reading [DuckDB’s security guide](https://duckdb.org/docs/2.0/quack/security).
+
+</div>
+
+DuckDB can run a query of remote tables entirely on the server, where it can use extensions that aren’t loaded in the browser, or that aren’t available for DuckDB-Wasm at all. To make sure that a query runs on the server, pass it to the database’s `query` function:
+
+```js run=false
+db.sql`FROM sales.query('SELECT h3_latlng_to_cell_string(lat, lng, 5) AS cell, count(*) AS count FROM orders GROUP BY 1')`
+```
+
+A few things to keep in mind:
+
+- The server must run DuckDB 2.0 or later.
+- To serve a database to other computers, put the server behind a [reverse proxy](https://duckdb.org/docs/2.0/quack/setup/reverse_proxy) with HTTPS.
+- Use `db.sql` or a SQL code block to pass values to a query. DuckDB doesn’t support `?` parameters for remote tables, so `db.query` with parameters will fail.
+- To [self-host](#self-hosting-of-extensions) the `quack` extension, add it to the [**duckdb** config option](../config#duckdb).
+
 ## Extensions <a href="https://github.com/observablehq/framework/releases/tag/v1.13.0" class="observablehq-version-badge" data-version="^1.13.0" title="Added in 1.13.0"></a>
 
 [DuckDB extensions](https://duckdb.org/docs/extensions/overview.html) extend DuckDB’s functionality, adding support for additional file formats, new types, and domain-specific functions. For example, the [`json` extension](https://duckdb.org/docs/data/json/overview.html) provides a `read_json` method for reading JSON files:

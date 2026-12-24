@@ -42,6 +42,7 @@ const logger = new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING);
 let db;
 let inserts = [];
 const sources = new Map();
+const quackDatabases = new WeakSet(); // databases with an attached quack source
 
 export function registerTable(name, source) {
   if (source == null) {
@@ -56,7 +57,7 @@ export function registerTable(name, source) {
 }
 
 export async function sql(strings, ...args) {
-  return (await getDefaultClient()).query(strings.join("?"), args);
+  return (await getDefaultClient()).sql(strings, ...args);
 }
 
 export async function getDefaultClient() {
@@ -130,7 +131,19 @@ export class DuckDBClient {
   }
 
   async sql(strings, ...args) {
-    return await this.query(strings.join("?"), args);
+    if (!args.length || !quackDatabases.has(this._db)) return await this.query(strings.join("?"), args);
+    // DuckDB doesn’t support prepared statement parameters in queries of remote
+    // tables, so use variables instead; these are scoped to the connection.
+    const connection = await this._db.connect();
+    try {
+      for (let i = 0; i < args.length; ++i) {
+        const statement = await connection.prepare(`SET VARIABLE observable_${i} = ?`);
+        await statement.query(args[i]);
+      }
+      return await connection.query(strings.reduce((q, s, i) => `${q}getvariable('observable_${i - 1}')${s}`));
+    } finally {
+      await connection.close();
+    }
   }
 
   queryTag(strings, ...params) {
@@ -200,8 +213,16 @@ async function insertSource(database, name, source) {
   if (isArrowTable(source)) return insertArrowTable(database, name, source);
   if (Array.isArray(source)) return insertArray(database, name, source);
   if (isArqueroTable(source)) return insertArqueroTable(database, name, source);
-  if (typeof source === "string") return insertUrl(database, name, source);
+  if (typeof source === "string") {
+    if (source.startsWith("quack:")) return attachQuack(database, name, source);
+    return insertUrl(database, name, source);
+  }
   if (source && typeof source === "object") {
+    if ("quack" in source) {
+      // quack + options
+      const {quack, ...options} = source;
+      return attachQuack(database, name, quack, options);
+    }
     if ("data" in source) {
       // data + options
       const {data, ...options} = source;
@@ -224,6 +245,32 @@ async function insertUrl(database, name, url) {
   } finally {
     await connection.close();
   }
+}
+
+// Attaches a remote DuckDB database served using the Quack protocol. As with
+// database files, the name is that of a schema rather than a table.
+async function attachQuack(database, name, uri, {token = "anonymous", ssl} = {}) {
+  if (!/^quack:/.test(uri)) throw new Error(`invalid quack URI: ${uri}`);
+  const options = ["TYPE quack", `TOKEN ${quoteString(token)}`]; // DuckDB requires a token
+  if (ssl !== undefined) options.push(`DISABLE_SSL ${!ssl}`);
+  const connection = await database.connect();
+  try {
+    // If configured, the (self-hosted) extension is already installed.
+    if (!("quack" in DUCKDB_MANIFEST.extensions)) await connection.query("INSTALL quack");
+    await connection.query("LOAD quack");
+    quackDatabases.add(database);
+    await connection.query(`ATTACH ${quoteString(uri)} AS ${quoteIdentifier(name)} (${options.join(", ")})`);
+  } finally {
+    await connection.close();
+  }
+}
+
+function quoteString(value) {
+  return `'${String(value).replaceAll("'", "''")}'`;
+}
+
+function quoteIdentifier(name) {
+  return `"${String(name).replaceAll('"', '""')}"`;
 }
 
 async function insertFile(database, name, file, options) {
