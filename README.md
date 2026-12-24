@@ -1,4 +1,6 @@
-# Observable Framework
+# Observable Framework (unofficial fork)
+
+This is a fork based on [Observable Framework 1.13.4](https://github.com/observablehq/framework/releases/tag/v1.13.4), with DuckDB 2.0.1, support for remote DuckDB databases, and updated dependencies. It isn’t made or supported by Observable. See the [documentation of this fork](https://rinie.github.io/framework/) for what changed. The original README follows.
 
 [**Observable Framework**](https://observablehq.com/framework/) is a free, [open-source](./LICENSE), static site generator for data apps, dashboards, reports, and more. Framework combines JavaScript on the front-end for interactive graphics with any language on the back-end for data analysis. Framework features [data loaders](https://observablehq.com/framework/loaders) that precompute static snapshots of data at build time for dashboards that load instantly.
 
@@ -17,7 +19,7 @@ https://observablehq.com/framework/
 
 ## Examples 🖼️
 
-https://github.com/observablehq/framework/tree/main/examples
+https://github.com/rinie/framework/tree/main/examples
 
 ## Releases (changelog) 🚀
 

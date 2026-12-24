@@ -214,7 +214,7 @@ Module preloading does not apply to [dynamic imports](#dynamic-imports) and [`im
 Framework includes a few built-in libraries implemented by Framework itself that can be imported via the `observablehq:` protocol. This currently includes:
 
 * `observablehq:runtime` - the [Observable Runtime](https://github.com/observablehq/runtime)
-* `observablehq:stdlib` - [Framework’s standard library](https://github.com/observablehq/framework/blob/main/src/client/stdlib.js)
+* `observablehq:stdlib` - [Framework’s standard library](https://github.com/rinie/framework/blob/main/src/client/stdlib.js)
 
 ## Implicit imports
 

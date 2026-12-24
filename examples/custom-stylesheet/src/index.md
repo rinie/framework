@@ -31,7 +31,7 @@ The secondary color variables are derived using [`color-mix`](https://developer.
 }
 ```
 
-Our custom stylesheet also needs to define syntax highlighting colors. Here we’ve copied Framework’s default colors for dark-mode highlighting, [`syntax-dark.css`](https://github.com/observablehq/framework/blob/main/src/style/syntax-dark.css).
+Our custom stylesheet also needs to define syntax highlighting colors. Here we’ve copied Framework’s default colors for dark-mode highlighting, [`syntax-dark.css`](https://github.com/rinie/framework/blob/main/src/style/syntax-dark.css).
 
 ```css run=false
 :root {

@@ -18,7 +18,7 @@ The following data is collected:
 ${(await readFile("./src/telemetryData.d.ts", "utf-8")).trim()}
 ~~~
 
-To inspect telemetry data, set the \`OBSERVABLE_TELEMETRY_DEBUG\` environment variable to \`true\`. This will print the telemetry data to stderr instead of sending it to Observable. See [\`telemetry.ts\`](https://github.com/observablehq/framework/blob/main/src/telemetry.ts) for source code.
+To inspect telemetry data, set the \`OBSERVABLE_TELEMETRY_DEBUG\` environment variable to \`true\`. This will print the telemetry data to stderr instead of sending it to Observable. See [\`telemetry.ts\`](https://github.com/rinie/framework/blob/main/src/telemetry.ts) for source code.
 
 ## What is not collected?
 
