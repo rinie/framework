@@ -3,8 +3,9 @@
 ## Data from the [National Inventory of Dams](https://nid.sec.usace.army.mil/#/)
 
 ```js
-// Import deck.gl components for interactive map
-import deck from "npm:deck.gl";
+// Import deck.gl’s standalone bundle, which defines a global
+import "npm:deck.gl/dist.min.js";
+const deck = globalThis.deck;
 
 const {DeckGL, AmbientLight, GeoJsonLayer, TextLayer, HexagonLayer, LightingEffect, PointLight, ScatterplotLayer} = deck;
 ```

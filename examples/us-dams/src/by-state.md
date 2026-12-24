@@ -231,7 +231,9 @@ const damSearchValue = Generators.input(damSearch);
 <!-- Create interactived map with deck.gl -->
 
 ```js
-import deck from "npm:deck.gl";
+// Import deck.gl’s standalone bundle, which defines a global
+import "npm:deck.gl/dist.min.js";
+const deck = globalThis.deck;
 
 const {DeckGL, AmbientLight, GeoJsonLayer, TextLayer, HexagonLayer, LightingEffect, PointLight, ScatterplotLayer} = deck;
 ```
