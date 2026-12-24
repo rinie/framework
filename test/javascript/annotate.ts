@@ -17,12 +17,12 @@ describe("annotates", () => {
   it("node imports", async () => {
     const input = 'import "d3-array";';
     const output = (await transpileModule(input, options)).split("\n").pop()!;
-    assert.strictEqual(output, 'import "../_node/d3-array@3.2.4/index.js"/* observablehq-file */;');
+    assert.strictEqual(output, 'import "../_node/d3-array@3.2.5/index.js"/* observablehq-file */;');
   });
   it("dynamic imports", async () => {
     const input = 'import("d3-array");';
     const output = (await transpileModule(input, options)).split("\n").pop()!;
-    assert.strictEqual(output, 'import("../_node/d3-array@3.2.4/index.js"/* observablehq-file */);');
+    assert.strictEqual(output, 'import("../_node/d3-array@3.2.5/index.js"/* observablehq-file */);');
   });
    it("/npm/ exports", () => {
     assert.strictEqual(rewriteNpmImports('export * from "/npm/d3-array@3.2.4/dist/d3-array.js";\n', (v) => resolve("/_npm/d3@7.8.5/dist/d3.js", v)), 'export * from "../../d3-array@3.2.4/dist/d3-array.js"/* observablehq-file */;\n');
