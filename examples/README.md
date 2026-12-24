@@ -1,7 +1,9 @@
 # Observable Framework examples
 
 > [!NOTE]
-> To get started with Framework, please read [_Getting started_](https://observablehq.com/framework/getting-started).
+> To get started with Framework, please read [_Getting started_](https://rinie.github.io/framework/getting-started).
+>
+> The live examples are hosted by Observable and use the original Framework. The _Source_ links point to the code in this fork.
 
 ## Showcase examples 🖼️
 

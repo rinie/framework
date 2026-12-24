@@ -108,6 +108,22 @@ index: false
   </div>
 </div>
 
+<div class="note" label="Unofficial fork">
+
+This site documents [rinie/framework](https://github.com/rinie/framework), a fork based on [Observable Framework 1.13.4](https://github.com/observablehq/framework/releases/tag/v1.13.4). It isn’t made or supported by Observable. The main changes are:
+
+- [DuckDB](./lib/duckdb) 2.0.1 instead of 1.1.1, which [changes some behavior](./lib/duckdb#versioning)
+- Queries of [remote DuckDB databases](./lib/duckdb#remote-databases) using the Quack protocol
+- Updated dependencies, including security fixes; Node.js 22.22.2 or later is required
+- Accessibility fixes, and a clear error when a code block imports a name that doesn’t exist, from pull requests to the original project
+- A working [deck.gl](./lib/deckgl) example
+
+The fork isn’t published to npm. The install commands on this site, including the one above, install the original.
+
+</div>
+
+<p class="small muted">The live examples below are made and hosted by Observable, using the original Framework. Their source code is also <a href="https://github.com/rinie/framework/tree/main/examples">in this fork</a>.</p>
+
 <div class="gallery grid grid-cols-2">
   <a href="https://observablehq.observablehq.cloud/framework-example-api/" target="_blank">
     <picture>
