@@ -1,5 +1,5 @@
 import type {DuckDBConfig} from "./config.js";
-import {resolveDuckDBExtension} from "./duckdb.js";
+import {DUCKDB_COMMUNITY_REPOSITORY, resolveDuckDBExtension} from "./duckdb.js";
 
 export function getImplicitFileImports(methods: Iterable<string>): Set<string> {
   const set = setof(methods);
@@ -79,12 +79,11 @@ export function getImplicitDownloads(imports: Iterable<string>, duckdb?: DuckDBC
   const set = setof(imports);
   const implicits = new Set<string>();
   if (set.has("npm:@observablehq/duckdb")) {
-    implicits.add("npm:@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm");
-    implicits.add("npm:@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js");
-    implicits.add("npm:@duckdb/duckdb-wasm/dist/duckdb-eh.wasm");
-    implicits.add("npm:@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js");
+    implicits.add("npm:@duckdb/duckdb-wasm/dist/duckdb-base.wasm");
+    implicits.add("npm:@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js");
     if (!duckdb) throw new Error("Implementation error: missing duckdb configuration");
     for (const [name, {source}] of Object.entries(duckdb.extensions)) {
+      if (source === DUCKDB_COMMUNITY_REPOSITORY) continue; // can’t be self-hosted
       for (const platform in duckdb.platforms) {
         implicits.add(`duckdb:${resolveDuckDBExtension(source, platform, name)}`);
       }

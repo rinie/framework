@@ -1,7 +1,7 @@
 import {getCurrentAgent, mockAgent} from "./undici.js";
 
 const packages: [name: string, {version: string; contents?: string; dependencies?: Record<string, string>}][] = [
-  ["@duckdb/duckdb-wasm", {version: "1.29.0"}],
+  ["@duckdb/duckdb-wasm", {version: "1.33.1-dev136.0"}],
   ["@example/url-import", {version: "1.0.0", contents: "import('https://example.com');"}],
   ["@observablehq/inputs", {version: "0.10.6"}],
   ["@observablehq/plot", {version: "0.6.11"}],

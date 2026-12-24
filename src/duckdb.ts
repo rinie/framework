@@ -4,10 +4,13 @@ import {dirname, join} from "node:path/posix";
 import type {DuckDBConfig} from "./config.js";
 import {faint} from "./tty.js";
 
+export const DUCKDB_CORE_REPOSITORY = "https://extensions.duckdb.org/";
+export const DUCKDB_COMMUNITY_REPOSITORY = "https://community-extensions.duckdb.org/";
+
 const downloadRequests = new Map<string, Promise<string>>();
 
-export const DUCKDB_WASM_VERSION = "1.29.0";
-export const DUCKDB_VERSION = "1.1.1";
+export const DUCKDB_WASM_VERSION = "1.33.1-dev136.0";
+export const DUCKDB_VERSION = "2.0.1";
 
 // https://duckdb.org/docs/extensions/core_extensions.html
 export const DUCKDB_CORE_ALIASES: Record<string, keyof typeof DUCKDB_CORE_EXTENSIONS> = {
@@ -24,9 +27,11 @@ export const DUCKDB_CORE_ALIASES: Record<string, keyof typeof DUCKDB_CORE_EXTENS
 export const DUCKDB_CORE_EXTENSIONS = {
   arrow: false,
   autocomplete: true,
+  avro: false,
   aws: true,
   azure: true,
   delta: true,
+  ducklake: false,
   excel: true,
   fts: true,
   httpfs: true,
@@ -38,6 +43,7 @@ export const DUCKDB_CORE_EXTENSIONS = {
   mysql: false,
   parquet: true,
   postgres: true,
+  quack: false,
   spatial: false,
   sqlite_scanner: true,
   substrait: false,
@@ -46,12 +52,16 @@ export const DUCKDB_CORE_EXTENSIONS = {
   vss: false
 } as const;
 
+/**
+ * DuckDB only trusts the signature of a community extension if it is installed
+ * using the community keyword; hence, community extensions can’t be self-hosted
+ * and are instead loaded from the community repository at runtime.
+ */
 export async function getDuckDBManifest(
   {platforms, extensions}: DuckDBConfig,
   {root, aliases}: {root: string; aliases?: Map<string, string>}
 ) {
   return {
-    platforms: {mvp: "mvp" in platforms, eh: "eh" in platforms},
     extensions: Object.fromEntries(
       await Promise.all(
         Object.entries(extensions).map(([name, {install, load, source}]) =>
@@ -64,7 +74,9 @@ export async function getDuckDBManifest(
                 await Promise.all(
                   Object.keys(platforms).map(async (platform) => [
                     platform,
-                    install
+                    source === DUCKDB_COMMUNITY_REPOSITORY
+                      ? "community"
+                      : install
                       ? await getDuckDBExtension(root, resolveDuckDBExtension(source, platform, name), aliases)
                       : source
                   ])
