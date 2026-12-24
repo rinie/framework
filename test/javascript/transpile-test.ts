@@ -215,6 +215,6 @@ describe("transpileModule(input, root, path)", () => {
   it("rewrites node imports", async () => {
     const input = 'import "d3-array";';
     const output = (await transpileModule(input, options)).split("\n").pop()!;
-    assert.strictEqual(output, 'import "../_node/d3-array@3.2.4/index.js";');
+    assert.strictEqual(output, 'import "../_node/d3-array@3.2.5/index.js";');
   });
 });

@@ -517,7 +517,7 @@ class ZipExtractor extends AbstractLoader {
     const file = (await JSZip.loadAsync(await readFile(archivePath))).file(this.inflatePath);
     if (!file) throw enoent(this.inflatePath);
     const pipe = file.nodeStream().pipe(output);
-    await new Promise((resolve, reject) => pipe.on("error", reject).on("finish", resolve));
+    await new Promise<void>((resolve, reject) => pipe.on("error", reject).on("finish", resolve));
   }
 }
 
@@ -545,7 +545,7 @@ class TarExtractor extends AbstractLoader {
     for await (const entry of tar) {
       if (entry.header.name === this.inflatePath) {
         const pipe = entry.pipe(output);
-        await new Promise((resolve, reject) => pipe.on("error", reject).on("finish", resolve));
+        await new Promise<void>((resolve, reject) => pipe.on("error", reject).on("finish", resolve));
         return;
       } else {
         entry.resume();
