@@ -112,14 +112,7 @@ export default {
   ],
   head: ({path}) => `<link rel="canonical" href="https://observablehq.com/framework${path.replace(/\/index$/, "/")}">
 <link rel="apple-touch-icon" href="/observable.png">
-<link rel="icon" type="image/png" href="/observable.png" sizes="32x32">${
-    process.env.CI
-      ? `
-<script type="module" async src="https://events.observablehq.com/client.js?pageLoad"></script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-9B88TP6PKQ"></script>
-<script>window.dataLayer=window.dataLayer||[];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js',new Date());\ngtag('config','G-9B88TP6PKQ');</script>`
-      : ""
-  }
+<link rel="icon" type="image/png" href="/observable.png" sizes="32x32">
 <script type="module">/Win/.test(navigator.platform) || Array.from(document.querySelectorAll(".win"), (e) => e.remove())</script>`,
   home: `<span style="display: flex; align-items: center; font-weight: 500; gap: 0.5rem; margin-left: -0.5rem; color: var(--theme-foreground);">
     ${logo()} Framework
