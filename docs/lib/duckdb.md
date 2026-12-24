@@ -267,15 +267,54 @@ In the future, we’d like to allow DuckDB to be configured globally (beyond jus
 
 ## Versioning
 
-DuckDB 2 changes some SQL behavior:
+SQL queries run in the browser using DuckDB-Wasm, a special build of DuckDB. DuckDB-Wasm has its own version numbers, which don’t tell you which version of DuckDB is inside:
 
-- The single-arrow lambda syntax is disabled by default; replace `x -> x + 1` with `lambda x: x + 1`.
-- `read_json` returns a row per feature for `.geojson` files, instead of a single row with the `features` array.
+| DuckDB-Wasm | DuckDB | Used by |
+| --- | --- | --- |
+| [1.33.1-dev136.0](https://www.npmjs.com/package/@duckdb/duckdb-wasm/v/1.33.1-dev136.0) | [2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1) | this fork |
+| [1.33.1-dev57.0](https://www.npmjs.com/package/@duckdb/duckdb-wasm/v/1.33.1-dev57.0) | [1.5.4](https://github.com/duckdb/duckdb/releases/tag/v1.5.4) | npm’s default version as of December 2026 |
+| [1.29.0](https://www.npmjs.com/package/@duckdb/duckdb-wasm/v/1.29.0) | [1.1.1](https://github.com/duckdb/duckdb/releases/tag/v1.1.1) | the original Framework 1.13.4 |
 
-Framework currently uses [DuckDB-Wasm 1.33.1-dev136.0](https://www.npmjs.com/package/@duckdb/duckdb-wasm/v/1.33.1-dev136.0), a pre-release that aligns with [DuckDB 2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1). It requires a browser that supports [WebAssembly exception handling](https://webassembly.org/features/). You can load a different version of DuckDB-Wasm by importing `npm:@duckdb/duckdb-wasm` directly, for example:
+In `1.33.1-dev136.0`, `dev136` is the number of a development build made before the final 1.33.1. As the table shows, two builds of 1.33.1 can contain very different versions of DuckDB, so this fork uses one exact build. There is no final DuckDB-Wasm release with DuckDB 2 yet.
+
+To see which version of DuckDB a page uses:
+
+```sql echo
+SELECT version() AS version
+```
+
+### Changes from DuckDB 1
+
+If you’re coming from the original Framework, you may need to change queries that use lambdas or GeoJSON files.
+
+**Lambdas** are small functions within a query. The arrow notation is now off by default; use the `lambda` keyword instead.
+
+```sql run=false
+SELECT list_transform([1, 2, 3], x -> x + 1) -- before
+```
+
+```sql run=false
+SELECT list_transform([1, 2, 3], lambda x: x + 1) -- now
+```
+
+**GeoJSON files** read with `read_json` now have a row for each feature, such as an earthquake. Before, you got a single row with a list of all features, which you had to unpack.
+
+```sql run=false
+SELECT unnest(features).properties.mag AS mag FROM read_json('earthquakes.geojson') -- before
+```
+
+```sql run=false
+SELECT mag FROM read_json('earthquakes.geojson') -- now
+```
+
+**Very old browsers** no longer work, because DuckDB now needs a browser feature called [WebAssembly exception handling](https://webassembly.org/features/).
+
+### Using another version
+
+You can load a different version of DuckDB-Wasm in JavaScript:
 
 ```js run=false
 import * as duckdb from "npm:@duckdb/duckdb-wasm@1.29.0";
 ```
 
-However, you will not be able to change the version of DuckDB-Wasm used by SQL code blocks or the `sql` or `DuckDBClient` built-ins, nor can you use Framework’s support for self-hosting extensions with a different version of DuckDB-Wasm.
+This doesn’t affect SQL code blocks, `sql`, or `DuckDBClient`, which always use the built-in version. Framework’s support for self-hosting extensions also only works with the built-in version.
