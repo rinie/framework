@@ -1,11 +1,9 @@
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path/posix";
-import {Readable} from "node:stream";
-import {finished} from "node:stream/promises";
 import {globSync} from "glob";
 import {exports as resolveExports} from "resolve.exports";
 import {rsort, satisfies} from "semver";
-import {x} from "tar";
+import {extract} from "tar";
 import type {ImportReference} from "./javascript/imports.js";
 import {parseImports} from "./javascript/imports.js";
 import type {NpmSpecifier} from "./npm.js";
@@ -83,7 +81,7 @@ async function fetchJsrPackage(root: string, name: string, version: string, tarb
     const tarballResponse = await fetch(tarball);
     if (!tarballResponse.ok) throw new Error(`unable to fetch: ${tarball}`);
     await mkdir(dir, {recursive: true});
-    await finished(Readable.fromWeb(tarballResponse.body as any).pipe(x({strip: 1, C: dir})));
+    await extract({input: tarballResponse.body!, strip: 1, cwd: dir});
     await rewriteJsrImports(root, dir);
   })();
   promise.catch(console.error).then(() => jsrPackageRequests.delete(dir));

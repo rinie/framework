@@ -234,7 +234,8 @@ export function createMarkdownIt({
 } = {}): MarkdownIt {
   const md = MarkdownIt({html: true, linkify, typographer, quotes});
   if (linkify) md.linkify.set({fuzzyLink: false, fuzzyEmail: false});
-  md.use(MarkdownItAnchor, {slugify: (s) => slugify(s)});
+  // The CJS and ESM copies of the markdown-it types are not mutually assignable.
+  md.use(MarkdownItAnchor as any, {slugify: (s: string) => slugify(s)});
   md.inline.ruler.push("placeholder", transformPlaceholderInline);
   md.core.ruler.after("inline", "placeholder", transformPlaceholderCore);
   md.renderer.rules.placeholder = makePlaceholderRenderer();

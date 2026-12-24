@@ -33,14 +33,14 @@ describe("resolveNodeImport(root, spec) with top-level node_modules", () => {
   const testRoot = "test/output/node-import"; // unique to this test
   before(() => rm(join(testRoot, ".observablehq/cache/_node"), {recursive: true, force: true}));
   it("resolves the version of a direct dependency", async () => {
-    assert.deepStrictEqual(await resolveNodeImport(testRoot, "d3-array"), "/_node/d3-array@3.2.4/index.js");
-    assert.deepStrictEqual(await resolveNodeImport(testRoot, "mime"), "/_node/mime@4.1.0/index.js");
+    assert.deepStrictEqual(await resolveNodeImport(testRoot, "d3-array"), "/_node/d3-array@3.2.5/index.js");
+    assert.deepStrictEqual(await resolveNodeImport(testRoot, "mime"), "/_node/mime@4.1.2/index.js");
   });
   it("allows entry points", async () => {
-    assert.deepStrictEqual(await resolveNodeImport(testRoot, "mime/lite"), "/_node/mime@4.1.0/lite.js");
+    assert.deepStrictEqual(await resolveNodeImport(testRoot, "mime/lite"), "/_node/mime@4.1.2/lite.js");
   });
   it("allows non-javascript entry points", async () => {
-    assert.deepStrictEqual(await resolveNodeImport(testRoot, "glob/package.json"), "/_node/glob@10.5.0/package.json");
+    assert.deepStrictEqual(await resolveNodeImport(testRoot, "glob/package.json"), "/_node/glob@15.0.10/package.json");
   });
   it("does not allow version ranges", async () => {
     await assert.rejects(() => resolveNodeImport(testRoot, "mime@4"), /Cannot find module/);
@@ -77,9 +77,10 @@ describe("resolveNodeImports(root, path)", () => {
   const testRoot = "test/output/node-imports"; // unique to this test
   before(() => rm(join(testRoot, ".observablehq/cache/_node"), {recursive: true, force: true}));
   it("resolves the imports of a dependency", async () => {
-    assert.deepStrictEqual(await resolveNodeImports(testRoot, await resolveNodeImport(testRoot, "d3-array")), [
-      {method: "static", name: "../internmap@2.0.3/index.js", type: "local"}
-    ]);
+    assert.deepStrictEqual(
+      await resolveNodeImports(testRoot, await resolveNodeImport(testRoot, "@observablehq/inspector")),
+      [{method: "static", name: "../../isoformat@0.2.1/index.js", type: "local"}]
+    );
   });
   it("ignores non-JavaScript paths", async () => {
     assert.deepStrictEqual(
