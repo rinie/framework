@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import {normalizeConfig} from "../src/config.js";
 import {getImplicitDependencies, getImplicitDownloads, getImplicitStylesheets} from "../src/libraries.js";
 import {getImplicitFileImports, getImplicitInputImports} from "../src/libraries.js";
 
@@ -53,15 +54,23 @@ describe("getImplicitStylesheets(imports)", () => {
 describe("getImplicitDownloads(imports)", () => {
   it("supports known imports", () => {
     assert.deepStrictEqual(
-      getImplicitDownloads(["npm:@observablehq/duckdb"], {extensions: {}, platforms: {mvp: true, eh: true}}),
+      getImplicitDownloads(["npm:@observablehq/duckdb"], {extensions: {}, platforms: {eh: true}}),
       new Set([
-        "npm:@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm",
-        "npm:@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js",
-        "npm:@duckdb/duckdb-wasm/dist/duckdb-eh.wasm",
-        "npm:@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js"
+        "npm:@duckdb/duckdb-wasm/dist/duckdb-base.wasm",
+        "npm:@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js"
       ])
     );
     assert.deepStrictEqual(getImplicitDownloads(["npm:sql.js"]), new Set(["npm:sql.js/dist/sql-wasm.wasm"]));
+  });
+  it("downloads core but not community DuckDB extensions", () => {
+    const {duckdb} = normalizeConfig({duckdb: {extensions: ["spatial", "h3"]}}, "test/input");
+    const downloads = getImplicitDownloads(["npm:@observablehq/duckdb"], duckdb);
+    assert.deepStrictEqual(
+      Array.from(downloads).filter((d) => d.startsWith("duckdb:")),
+      ["spatial", "json", "parquet"].map(
+        (name) => `duckdb:https://extensions.duckdb.org/v2.0.1/wasm_eh/${name}.duckdb_extension.wasm`
+      )
+    );
   });
 });
 

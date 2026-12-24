@@ -7,8 +7,7 @@ import {LoaderResolver} from "../src/loader.js";
 
 const DUCKDB_DEFAULTS: DuckDBConfig = {
   platforms: {
-    eh: true,
-    mvp: true
+    eh: true
   },
   extensions: {
     json: {

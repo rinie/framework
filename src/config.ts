@@ -8,7 +8,7 @@ import {pathToFileURL} from "node:url";
 import he from "he";
 import type MarkdownIt from "markdown-it";
 import wrapAnsi from "wrap-ansi";
-import {DUCKDB_CORE_ALIASES, DUCKDB_CORE_EXTENSIONS} from "./duckdb.js";
+import {DUCKDB_COMMUNITY_REPOSITORY, DUCKDB_CORE_ALIASES, DUCKDB_CORE_EXTENSIONS, DUCKDB_CORE_REPOSITORY} from "./duckdb.js"; // prettier-ignore
 import {visitFiles} from "./files.js";
 import {formatIsoDate, formatLocaleDate} from "./format.js";
 import type {FrontMatter} from "./frontMatter.js";
@@ -523,7 +523,6 @@ export function stringOrNull(spec: unknown): string | null {
 }
 
 function normalizeDuckDB(spec: unknown): DuckDBConfig {
-  const {mvp = true, eh = true} = spec?.["platforms"] ?? {};
   const extensions: {[name: string]: DuckDBExtensionConfig} = {};
   let extspec: Record<string, unknown> = spec?.["extensions"] ?? {};
   if (Array.isArray(extspec)) extspec = Object.fromEntries(extspec.map((name) => [name, {}]));
@@ -550,19 +549,14 @@ function normalizeDuckDB(spec: unknown): DuckDBConfig {
     };
   }
   return {
-    platforms: Object.fromEntries(
-      [
-        ["mvp", mvp],
-        ["eh", eh]
-      ].filter(([, enabled]) => enabled)
-    ),
+    platforms: {eh: true}, // the only extension platform for DuckDB-Wasm’s base bundle
     extensions
   };
 }
 
 function normalizeDuckDBSource(source: string): string {
-  if (source === "core") return "https://extensions.duckdb.org/";
-  if (source === "community") return "https://community-extensions.duckdb.org/";
+  if (source === "core") return DUCKDB_CORE_REPOSITORY;
+  if (source === "community") return DUCKDB_COMMUNITY_REPOSITORY;
   const url = new URL(source);
   if (url.protocol !== "https:") throw new Error(`invalid source: ${source}`);
   return String(url);

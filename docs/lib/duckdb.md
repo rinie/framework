@@ -111,7 +111,7 @@ SELECT * FROM quakes ORDER BY updated DESC;
 [DuckDB extensions](https://duckdb.org/docs/extensions/overview.html) extend DuckDB’s functionality, adding support for additional file formats, new types, and domain-specific functions. For example, the [`json` extension](https://duckdb.org/docs/data/json/overview.html) provides a `read_json` method for reading JSON files:
 
 ```sql echo
-SELECT bbox FROM read_json('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson');
+SELECT mag, place FROM read_json('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson') LIMIT 5;
 ```
 
 To read a local file (or data loader), use `FileAttachment` and interpolation `${…}`:
@@ -156,7 +156,7 @@ If the `duckdb_extensions()` function runs before DuckDB autoloads a core extens
 
 ### Self-hosting of extensions
 
-As with [npm imports](../imports#self-hosting-of-npm-imports), configured DuckDB extensions are self-hosted, improving performance, stability, & security, and allowing you to develop offline. Extensions are downloaded to the DuckDB cache folder, which lives in <code>.observablehq/<wbr>cache/<wbr>\_duckdb</code> within the source root (typically `src`). You can clear the cache and restart the preview server to re-fetch the latest versions of any DuckDB extensions. If you use an [autoloading core extension](https://duckdb.org/docs/extensions/core_extensions.html#list-of-core-extensions) that is not configured, DuckDB-Wasm [will load it](https://duckdb.org/docs/api/wasm/extensions.html#fetching-duckdb-wasm-extensions) from the default extension repository, `extensions.duckdb.org`, at runtime.
+As with [npm imports](../imports#self-hosting-of-npm-imports), configured core DuckDB extensions are self-hosted, improving performance, stability, & security, and allowing you to develop offline. Extensions are downloaded to the DuckDB cache folder, which lives in <code>.observablehq/<wbr>cache/<wbr>\_duckdb</code> within the source root (typically `src`). You can clear the cache and restart the preview server to re-fetch the latest versions of any DuckDB extensions. If you use an [autoloading core extension](https://duckdb.org/docs/extensions/core_extensions.html#list-of-core-extensions) that is not configured, DuckDB-Wasm [will load it](https://duckdb.org/docs/api/wasm/extensions.html#fetching-duckdb-wasm-extensions) from the default extension repository, `extensions.duckdb.org`, at runtime. [Community extensions](https://duckdb.org/community_extensions/) can’t be self-hosted, because DuckDB only trusts them when they are installed from the community repository; they are loaded from `community-extensions.duckdb.org` at runtime.
 
 ## Configuring
 
@@ -195,10 +195,15 @@ In the future, we’d like to allow DuckDB to be configured globally (beyond jus
 
 ## Versioning
 
-Framework currently uses [DuckDB-Wasm 1.29.0](https://github.com/duckdb/duckdb-wasm/releases/tag/v1.29.0) <a href="https://github.com/observablehq/framework/releases/tag/v1.13.0" class="observablehq-version-badge" data-version="^1.13.0" title="Added in 1.13.0"></a>, which aligns with [DuckDB 1.1.1](https://github.com/duckdb/duckdb/releases/tag/v1.1.1). You can load a different version of DuckDB-Wasm by importing `npm:@duckdb/duckdb-wasm` directly, for example:
+DuckDB 2 changes some SQL behavior:
+
+- The single-arrow lambda syntax is disabled by default; replace `x -> x + 1` with `lambda x: x + 1`.
+- `read_json` returns a row per feature for `.geojson` files, instead of a single row with the `features` array.
+
+Framework currently uses [DuckDB-Wasm 1.33.1-dev136.0](https://www.npmjs.com/package/@duckdb/duckdb-wasm/v/1.33.1-dev136.0), a pre-release that aligns with [DuckDB 2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1). It requires a browser that supports [WebAssembly exception handling](https://webassembly.org/features/). You can load a different version of DuckDB-Wasm by importing `npm:@duckdb/duckdb-wasm` directly, for example:
 
 ```js run=false
-import * as duckdb from "npm:@duckdb/duckdb-wasm@1.28.0";
+import * as duckdb from "npm:@duckdb/duckdb-wasm@1.29.0";
 ```
 
 However, you will not be able to change the version of DuckDB-Wasm used by SQL code blocks or the `sql` or `DuckDBClient` built-ins, nor can you use Framework’s support for self-hosting extensions with a different version of DuckDB-Wasm.

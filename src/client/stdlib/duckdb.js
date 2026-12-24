@@ -31,18 +31,10 @@ import * as duckdb from "npm:@duckdb/duckdb-wasm";
 // POSSIBILITY OF SUCH DAMAGE.
 
 const bundles = {
-  mvp: DUCKDB_MANIFEST.platforms.mvp
-    ? {
-        mainModule: import.meta.resolve("npm:@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm"),
-        mainWorker: import.meta.resolve("npm:@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js")
-      }
-    : undefined,
-  eh: DUCKDB_MANIFEST.platforms.eh
-    ? {
-        mainModule: import.meta.resolve("npm:@duckdb/duckdb-wasm/dist/duckdb-eh.wasm"),
-        mainWorker: import.meta.resolve("npm:@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js")
-      }
-    : undefined
+  base: {
+    mainModule: import.meta.resolve("npm:@duckdb/duckdb-wasm/dist/duckdb-base.wasm"),
+    mainWorker: import.meta.resolve("npm:@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js")
+  }
 };
 const bundle = duckdb.selectBundle(bundles);
 const logger = new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING);
@@ -187,14 +179,13 @@ export class DuckDBClient {
 Object.defineProperty(DuckDBClient.prototype, "dialect", {value: "duckdb"});
 
 async function registerExtensions(db, extensions) {
-  const {mainModule} = await bundle;
-  const platform = Object.keys(bundles).find((platform) => mainModule === bundles[platform].mainModule);
+  const platform = "eh"; // the base bundle loads extensions built for wasm_eh
   const con = await db.connect();
   try {
     await Promise.all(
       Object.entries(DUCKDB_MANIFEST.extensions).map(([name, {load, [platform]: ref}]) =>
         con
-          .query(`INSTALL "${name}" FROM '${import.meta.resolve(ref)}'`)
+          .query(`INSTALL "${name}" FROM ${ref === "community" ? ref : `'${import.meta.resolve(ref)}'`}`)
           .then(() => (extensions === undefined ? load : extensions.includes(name)) && con.query(`LOAD "${name}"`))
       )
     );
@@ -271,8 +262,9 @@ async function insertFile(database, name, file, options) {
         });
       default:
         if (/\.arrow$/i.test(file.name)) {
-          const buffer = new Uint8Array(await file.arrayBuffer());
-          return await connection.insertArrowFromIPCStream(buffer, {
+          // DuckDB rejects the legacy (pre-0.15) IPC format, but Arrow reads it.
+          const [arrow, buffer] = await Promise.all([import("npm:apache-arrow"), file.arrayBuffer()]);
+          return await connection.insertArrowTable(arrow.tableFromIPC(new Uint8Array(buffer)), {
             name,
             schema: "main",
             ...options
@@ -296,7 +288,7 @@ async function insertUntypedCSV(connection, file, name) {
   const statement = await connection.prepare(
     `CREATE TABLE '${name}' AS SELECT * FROM read_csv_auto(?, ALL_VARCHAR=TRUE)`
   );
-  return await statement.send(file.name);
+  return await statement.query(file.name);
 }
 
 async function insertArrowTable(database, name, table, options) {
