@@ -7,8 +7,11 @@ toc: false
 [deck.gl](https://deck.gl/) is a “GPU-powered framework for visual exploratory data analysis of large datasets.” You can import deck.gl’s [standalone bundle](https://deck.gl/docs/get-started/using-standalone#using-the-scripting-api) like so:
 
 ```js echo
-import deck from "npm:deck.gl";
+import "npm:deck.gl/dist.min.js";
+const deck = globalThis.deck;
 ```
+
+<div class="note">The bundle defines a global variable named <code>deck</code> instead of exporting it. The shorter <code>import deck from "npm:deck.gl"</code> doesn’t work with deck.gl 9 because jsDelivr currently fails to convert the bundle to an ES module.</div>
 
 You can then refer to deck.gl’s various components such as `deck.DeckGL` or `deck.HexagonLayer`. Or for more concise references, you can destructure these symbols into top-level variables:
 
@@ -135,11 +138,7 @@ const initialViewState = {
 ```js echo
 function getTooltip({object}) {
   if (!object) return null;
-  const [lng, lat] = object.position;
-  const count = object.points.length;
-  return `latitude: ${lat.toFixed(2)}
-    longitude: ${lng.toFixed(2)}
-    ${count} collisions`;
+  return `${object.count.toLocaleString("en-US")} collisions`;
 }
 ```
 

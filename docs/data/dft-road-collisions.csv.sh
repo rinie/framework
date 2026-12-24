@@ -13,6 +13,6 @@ duckdb :memory: << EOF
 COPY (
   SELECT longitude, latitude
   FROM read_csv_auto('$TMPDIR/dft-collisions.csv')
-  WHERE accident_year = 2022
+  WHERE collision_year = 2022
 ) TO STDOUT WITH (FORMAT 'csv');
 EOF
