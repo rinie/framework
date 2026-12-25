@@ -110,7 +110,18 @@ index: false
 
 <div class="note" label="Unofficial fork">
 
-This site documents [rinie/framework](https://github.com/rinie/framework), a fork based on [Observable Framework 1.13.4](https://github.com/observablehq/framework/releases/tag/v1.13.4). It isn’t made or supported by Observable. The main changes are:
+This site documents [rinie/framework](https://github.com/rinie/framework), a fork based on [Observable Framework 1.13.4](https://github.com/observablehq/framework/releases/tag/v1.13.4). It isn’t made or supported by Observable.
+
+**Why this fork?** To keep Framework up to date with the current long-term support (LTS) versions of the software it builds on. The original’s latest release, from March 2026, still uses DuckDB 1.1.1 and allows Node.js versions that no longer get security fixes:
+
+| | Original 1.13.4 | This fork | Current LTS |
+| --- | --- | --- | --- |
+| [Node.js](https://nodejs.org/en/about/previous-releases) | 18 or later, but 18 and 20 are no longer supported | 22, 24, or 26, all tested | 26, supported until April 2029 |
+| [DuckDB](./lib/duckdb#versioning) | 1.1.1, not supported since February 2025 | 2.0.1 | 2.0, supported until October 2027 |
+
+DuckDB in the browser uses DuckDB-Wasm, which so far offers DuckDB 2.0.1 only as a pre-release.
+
+The main changes are:
 
 - [DuckDB](./lib/duckdb) 2.0.1 instead of 1.1.1, which [changes some behavior](./lib/duckdb#versioning)
 - Queries of [remote DuckDB databases](./lib/duckdb#remote-databases) using the Quack protocol
